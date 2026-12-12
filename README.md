@@ -1,4 +1,4 @@
-# HydroLoRa (picohydro.scientaz.id)
+# Picohydro (picohydro.scientaz.id)
 
 Situs tiga bahasa (Indonesia, Inggris, Arab) untuk artikel penelitian "Implementasi Generator Pico-Hidro sebagai Catu Daya Node Sensor LoRa dan Penerangan Area Reservoir", KMI Pondok Modern Tazakka. Berisi Beranda, Artikel (15 halaman + PDF), Tim Peneliti, Institusi, Galeri, Dashboard dengan kalkulator neraca energi, dan Testimoni.
 

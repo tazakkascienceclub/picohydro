@@ -15,7 +15,7 @@
   }
   function renderAll() {
     I18N.apply(document);
-    document.title = 'HydroLoRa – ' + I18N.plain('ui.title');
+    document.title = 'Picohydro – ' + I18N.plain('ui.title');
     document.getElementById('ftrText').innerHTML = I18N.t('ui.footer');
     document.querySelectorAll('.langs button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === I18N.lang); });
     routes.forEach(function (r) { mods[r].render(); observe(document.getElementById('page-' + r)); });
