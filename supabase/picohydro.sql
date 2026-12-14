@@ -59,3 +59,39 @@ create trigger picohydro_testimoni_batas before insert on public.picohydro_testi
   for each row execute function public.picohydro_batas_kiriman();
 create trigger picohydro_skenario_batas before insert on public.picohydro_skenario
   for each row execute function public.picohydro_batas_kiriman();
+
+-- Buku tamu desain "Voltage Team" (migrasi "picohydro_bukutamu", 14 Des 2026). Kiriman langsung tampil.
+create table public.picohydro_bukutamu (
+  id         bigint generated always as identity primary key,
+  nama       text not null check (char_length(btrim(nama)) between 1 and 30),
+  asal       text check (asal is null or char_length(asal) <= 40),
+  nilai      smallint not null check (nilai between 1 and 5),
+  favorit    text check (favorit is null or favorit in ('Pembukaan','Demo','Dashboard','Reservoir Pintar','Kuis','Kalkulator','Tanya Volty')),
+  pesan      text check (pesan is null or char_length(pesan) <= 220),
+  tampil     boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create index picohydro_bukutamu_tampil_idx on public.picohydro_bukutamu (tampil, created_at desc);
+alter table public.picohydro_bukutamu enable row level security;
+create policy "picohydro bukutamu tampil dibaca publik" on public.picohydro_bukutamu
+  for select to anon, authenticated using (tampil);
+create policy "picohydro bukutamu kirim langsung tampil" on public.picohydro_bukutamu
+  for insert to anon, authenticated with check (tampil);
+revoke all on public.picohydro_bukutamu from anon, authenticated;
+grant select (id, nama, asal, nilai, favorit, pesan, created_at) on public.picohydro_bukutamu to anon, authenticated;
+grant insert (nama, asal, nilai, favorit, pesan) on public.picohydro_bukutamu to anon, authenticated;
+
+-- Rem spam buku tamu: maks. 120 kiriman per 10 menit (longgar untuk keramaian pameran).
+create or replace function public.picohydro_batas_bukutamu()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare n int;
+begin
+  select count(*) into n from public.picohydro_bukutamu where created_at > now() - interval '10 minutes';
+  if n >= 120 then
+    raise exception 'Terlalu banyak kiriman, coba lagi beberapa menit lagi' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+revoke all on function public.picohydro_batas_bukutamu() from public, anon, authenticated;
+create trigger picohydro_bukutamu_batas before insert on public.picohydro_bukutamu
+  for each row execute function public.picohydro_batas_bukutamu();

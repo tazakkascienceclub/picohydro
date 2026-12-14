@@ -1,24 +1,25 @@
 # Picohydro (picohydro.scientaz.id)
 
-Situs tiga bahasa (Indonesia, Inggris, Arab) untuk artikel penelitian "Implementasi Generator Pico-Hidro sebagai Catu Daya Node Sensor LoRa dan Penerangan Area Reservoir", KMI Pondok Modern Tazakka. Berisi Beranda, Artikel (15 halaman + PDF), Tim Peneliti, Institusi, Galeri, Dashboard dengan kalkulator neraca energi, dan Testimoni.
+Situs pameran **Voltage Team** (KMI Pondok Modern Tazakka) untuk karya "Implementation of Pico Hydro Generator as a Power Supply for LoRa Sensor Nodes and Reservoir Area Lighting". Satu halaman (`index.html`) berisi 14 slide: pembukaan, tim, proyek, 5W+1H, cara kerja, reservoir pintar, demo, dashboard, kalkulator potensi, "Rumahku", kuis, dokumentasi, ruang pengunjung (Tanya Volty, foto kenangan, buku tamu), dan penutup. Dwibahasa Indonesia/Inggris.
 
-Situs statis (HTML, CSS, JavaScript) tanpa proses build. Dipublikasikan dengan GitHub Pages (branch `main`, folder root) di domain `picohydro.scientaz.id` (lihat `CNAME`).
+Situs statis tanpa proses build (Tailwind dimuat dari CDN jsDelivr). Dipublikasikan dengan GitHub Pages (branch `main`, folder root) di domain `picohydro.scientaz.id` (lihat `CNAME`).
+
+Versi lama (artikel 15 halaman, PDF, galeri, testimoni tiga bahasa) masih ada di riwayat git, commit `b9b50b6`.
 
 ## Backend (Supabase)
 
-Proyek Supabase: **Website science** (`rxfmwgubbmwlyxeefbdk`). Skema ada di `supabase/picohydro.sql`. Situs memanggil REST API Supabase langsung dari `js/backend.js` memakai kunci *publishable* (publik, aman di browser). Jangan pernah memasukkan service_role / secret key ke repo ini.
+Proyek Supabase: **Website science** (`rxfmwgubbmwlyxeefbdk`). Skema ada di `supabase/picohydro.sql`. Buku tamu memanggil REST API Supabase langsung dari `index.html` (bagian "BUKU TAMU") memakai kunci *publishable* (publik, aman di browser). Jangan pernah memasukkan service_role / secret key ke repo ini.
 
 | Tabel | Isi | Aturan akses publik |
 |---|---|---|
-| `picohydro_testimoni` | Testimoni pengunjung | Kirim: boleh (status otomatis `menunggu`). Baca: hanya yang `disetujui`. Ubah/hapus: tidak. |
-| `picohydro_skenario` | Skenario kalkulator (debit, head, jam aliran, energi/hari) yang dibagikan pengunjung | Kirim: boleh. Baca: hanya yang `tampil = true`. Ubah/hapus: tidak. |
+| `picohydro_bukutamu` | Buku tamu digital (nama, asal, nilai 1–5 petir, bagian favorit, pesan) | Kirim: boleh, langsung tampil. Baca: hanya yang `tampil = true`. Ubah/hapus: tidak. Maks. 120 kiriman per 10 menit. |
+| `picohydro_testimoni`, `picohydro_skenario` | Data dari versi situs lama | Tidak dipakai lagi oleh tampilan baru, dibiarkan sebagai arsip. |
 
-Keduanya dibatasi maksimal 20 kiriman per 10 menit.
+Jika internet di stan pameran putus, kesan disimpan dulu di perangkat (localStorage) dan dikirim otomatis begitu online lagi.
 
-### Moderasi
+**Menyembunyikan kesan:** Supabase -> Table Editor -> `picohydro_bukutamu` -> ubah `tampil` menjadi `false`, atau hapus barisnya. Tombol "CSV untuk tim" di situs mengunduh semua kesan.
 
-- **Menyetujui testimoni:** Supabase -> Table Editor -> `picohydro_testimoni` -> ubah kolom `status` dari `menunggu` ke `disetujui` (atau `ditolak`).
-- **Menyembunyikan skenario:** Table Editor -> `picohydro_skenario` -> ubah `tampil` menjadi `false`, atau hapus barisnya.
+Catatan: foto di slide Dokumentasi dipasang per perangkat (tersimpan di browser itu saja), belum tersimpan online.
 
 ## Mencoba di komputer
 
